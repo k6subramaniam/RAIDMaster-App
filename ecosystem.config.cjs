@@ -1,11 +1,17 @@
 module.exports = {
   apps: [{
     name: 'raidmaster',
-    script: 'npx',
-    args: 'vite --host 0.0.0.0 --port 3000',
+    script: 'npm',
+    args: 'run dev',
     cwd: '/home/user/webapp/raidmaster',
     env: {
-      NODE_ENV: 'development'
-    }
+      NODE_ENV: 'development',
+      PORT: 5173
+    },
+    watch: false,
+    max_memory_restart: '1G',
+    instances: 1,
+    exec_mode: 'fork',
+    autorestart: true
   }]
 }

@@ -1,263 +1,138 @@
 import React, { useState } from 'react';
-import './App.css';
-
-// Types
-type RAIDType = 'Risk' | 'Action' | 'Issue' | 'Decision';
-type Priority = 'Low' | 'Medium-Low' | 'Medium-High' | 'High' | 'Critical';
-
-interface RAIDItem {
-  id: string;
-  title: string;
-  description: string;
-  type: RAIDType;
-  owner: string;
-  workstream: string;
-  status: string;
-  priority: Priority;
-  dateIdentified: Date;
-  raidLevel: number;
-}
+import Dashboard from './components/Dashboard';
+import Sidebar from './components/Sidebar';
+import './index.css';
 
 function App() {
-  const [items, setItems] = useState<RAIDItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    type: 'Risk' as RAIDType,
-    owner: '',
-    workstream: '',
-    probability: 3,
-    severity: 3
-  });
-
-  const calculatePriority = (level: number): Priority => {
-    if (level <= 4) return 'Low';
-    if (level <= 9) return 'Medium-Low';
-    if (level <= 14) return 'Medium-High';
-    if (level <= 20) return 'High';
-    return 'Critical';
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const raidLevel = formData.probability * formData.severity;
-    const newItem: RAIDItem = {
-      id: `${formData.type[0]}-${String(items.length + 1).padStart(3, '0')}`,
-      title: formData.title,
-      description: formData.description,
-      type: formData.type,
-      owner: formData.owner,
-      workstream: formData.workstream,
-      status: 'Open',
-      priority: calculatePriority(raidLevel),
-      dateIdentified: new Date(),
-      raidLevel
-    };
-    setItems([...items, newItem]);
-    setShowForm(false);
-    setFormData({
-      title: '',
-      description: '',
-      type: 'Risk',
-      owner: '',
-      workstream: '',
-      probability: 3,
-      severity: 3
-    });
-  };
-
-  const getPriorityColor = (priority: Priority) => {
-    const colors = {
-      'Low': '#10b981',
-      'Medium-Low': '#eab308',
-      'Medium-High': '#f97316',
-      'High': '#ef4444',
-      'Critical': '#a855f7'
-    };
-    return colors[priority];
-  };
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [currentView, setCurrentView] = useState('dashboard');
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-[#224292] text-white p-4">
-        <h1 className="text-2xl font-bold">RAIDMaster</h1>
-        <p className="text-sm opacity-90">Professional RAID Management System</p>
-      </header>
-
-      <main className="container mx-auto p-4">
-        <div className="mb-6 flex justify-between items-center">
-          <h2 className="text-xl font-semibold">Dashboard</h2>
-          <button
-            onClick={() => setShowForm(!showForm)}
-            className="bg-[#224292] text-white px-4 py-2 rounded hover:bg-blue-700"
-          >
-            {showForm ? 'Cancel' : '+ New RAID Item'}
-          </button>
+    <div className="min-h-screen bg-background" style={{ backgroundColor: '#F0F3FA' }}>
+      {/* Header Navigation */}
+      <nav className="bg-white shadow-sm border-b border-border sticky top-0 z-50">
+        <div className="px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16">
+            <div className="flex items-center gap-4">
+              {/* Mobile menu button */}
+              <button
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="lg:hidden p-2 rounded-md text-text hover:bg-background transition-colors"
+                aria-label="Toggle menu"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path 
+                    strokeLinecap="round" 
+                    strokeLinejoin="round" 
+                    strokeWidth={2} 
+                    d={sidebarOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"}
+                  />
+                </svg>
+              </button>
+              
+              {/* Logo and Title */}
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-xl">R</span>
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold text-primary">RAIDMaster</h1>
+                  <p className="text-xs text-text-secondary hidden sm:block">
+                    Professional RAID Management System
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Header Actions */}
+            <div className="flex items-center gap-4">
+              {/* Notification Bell */}
+              <button className="p-2 rounded-lg hover:bg-background transition-colors relative">
+                <svg className="w-5 h-5 text-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
+                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" 
+                  />
+                </svg>
+                <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full"></span>
+              </button>
+              
+              {/* User Avatar */}
+              <div className="flex items-center gap-2">
+                <div className="hidden sm:block text-right">
+                  <p className="text-sm font-medium text-text">John Doe</p>
+                  <p className="text-xs text-text-secondary">Project Manager</p>
+                </div>
+                <div className="w-10 h-10 bg-accent rounded-full flex items-center justify-center">
+                  <span className="text-white font-semibold">JD</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+      </nav>
 
-        {showForm && (
-          <div className="bg-white p-6 rounded-lg shadow-md mb-6">
-            <h3 className="text-lg font-semibold mb-4">Create New RAID Item</h3>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-1">Title</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.title}
-                  onChange={(e) => setFormData({...formData, title: e.target.value})}
-                  className="w-full p-2 border rounded"
-                />
-              </div>
+      {/* Main Content Area */}
+      <div className="flex">
+        {/* Sidebar - Desktop */}
+        <aside className="hidden lg:block w-64 bg-white border-r border-border min-h-[calc(100vh-4rem)]">
+          <Sidebar currentView={currentView} setCurrentView={setCurrentView} />
+        </aside>
 
-              <div>
-                <label className="block text-sm font-medium mb-1">Description</label>
-                <textarea
-                  required
-                  value={formData.description}
-                  onChange={(e) => setFormData({...formData, description: e.target.value})}
-                  className="w-full p-2 border rounded h-24"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">Type</label>
-                  <select
-                    value={formData.type}
-                    onChange={(e) => setFormData({...formData, type: e.target.value as RAIDType})}
-                    className="w-full p-2 border rounded"
-                  >
-                    <option value="Risk">Risk</option>
-                    <option value="Action">Action</option>
-                    <option value="Issue">Issue</option>
-                    <option value="Decision">Decision</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-1">Owner</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.owner}
-                    onChange={(e) => setFormData({...formData, owner: e.target.value})}
-                    className="w-full p-2 border rounded"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">Workstream</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.workstream}
-                    onChange={(e) => setFormData({...formData, workstream: e.target.value})}
-                    className="w-full p-2 border rounded"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Probability (1-5): {formData.probability}
-                  </label>
-                  <input
-                    type="range"
-                    min="1"
-                    max="5"
-                    value={formData.probability}
-                    onChange={(e) => setFormData({...formData, probability: parseInt(e.target.value)})}
-                    className="w-full"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1">
-                  Severity (1-5): {formData.severity}
-                </label>
-                <input
-                  type="range"
-                  min="1"
-                  max="5"
-                  value={formData.severity}
-                  onChange={(e) => setFormData({...formData, severity: parseInt(e.target.value)})}
-                  className="w-full"
-                />
-              </div>
-
-              <div className="flex justify-end space-x-2">
+        {/* Mobile Sidebar Overlay */}
+        {sidebarOpen && (
+          <div className="lg:hidden fixed inset-0 z-40 flex">
+            <div 
+              className="fixed inset-0 bg-black bg-opacity-25" 
+              onClick={() => setSidebarOpen(false)}
+            ></div>
+            <div className="relative flex-1 flex flex-col max-w-xs w-full bg-white">
+              <div className="absolute top-0 right-0 -mr-12 pt-2">
                 <button
-                  type="button"
-                  onClick={() => setShowForm(false)}
-                  className="px-4 py-2 border rounded hover:bg-gray-50"
+                  onClick={() => setSidebarOpen(false)}
+                  className="ml-1 flex items-center justify-center h-10 w-10 rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-[#224292] text-white rounded hover:bg-blue-700"
-                >
-                  Create Item
+                  <span className="sr-only">Close sidebar</span>
+                  <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
                 </button>
               </div>
-            </form>
+              <Sidebar currentView={currentView} setCurrentView={setCurrentView} />
+            </div>
           </div>
         )}
 
-        <div className="bg-white rounded-lg shadow-md overflow-hidden">
-          {items.length === 0 ? (
-            <div className="p-8 text-center text-gray-500">
-              <p>No RAID items yet</p>
-              <button
-                onClick={() => setShowForm(true)}
-                className="mt-2 text-[#224292] hover:underline"
-              >
-                Create your first RAID item
-              </button>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-4 py-2 text-left">ID</th>
-                    <th className="px-4 py-2 text-left">Title</th>
-                    <th className="px-4 py-2 text-left">Type</th>
-                    <th className="px-4 py-2 text-left">Priority</th>
-                    <th className="px-4 py-2 text-left">Owner</th>
-                    <th className="px-4 py-2 text-left">Workstream</th>
-                    <th className="px-4 py-2 text-left">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.map((item) => (
-                    <tr key={item.id} className="border-t hover:bg-gray-50">
-                      <td className="px-4 py-2 font-mono text-sm">{item.id}</td>
-                      <td className="px-4 py-2">{item.title}</td>
-                      <td className="px-4 py-2">{item.type}</td>
-                      <td className="px-4 py-2">
-                        <span
-                          className="px-2 py-1 rounded text-white text-sm"
-                          style={{ backgroundColor: getPriorityColor(item.priority) }}
-                        >
-                          {item.priority}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2">{item.owner}</td>
-                      <td className="px-4 py-2">{item.workstream}</td>
-                      <td className="px-4 py-2">{item.status}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      </main>
+        {/* Main Content */}
+        <main className="flex-1 p-6 lg:p-8 max-w-7xl mx-auto w-full">
+          <div className="animate-fadeIn">
+            {currentView === 'dashboard' && <Dashboard />}
+            {currentView === 'items' && (
+              <div className="card">
+                <h2 className="text-xl font-semibold text-primary mb-4">All RAID Items</h2>
+                <p className="text-text-secondary">Comprehensive list of all RAID items will be displayed here.</p>
+              </div>
+            )}
+            {currentView === 'analytics' && (
+              <div className="card">
+                <h2 className="text-xl font-semibold text-primary mb-4">Analytics & Insights</h2>
+                <p className="text-text-secondary">AI-powered analytics and insights will be displayed here.</p>
+              </div>
+            )}
+            {currentView === 'governance' && (
+              <div className="card">
+                <h2 className="text-xl font-semibold text-primary mb-4">Governance Standards</h2>
+                <p className="text-text-secondary">Decision authority matrix and escalation paths will be displayed here.</p>
+              </div>
+            )}
+            {currentView === 'settings' && (
+              <div className="card">
+                <h2 className="text-xl font-semibold text-primary mb-4">Settings</h2>
+                <p className="text-text-secondary">Application settings and preferences will be displayed here.</p>
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
