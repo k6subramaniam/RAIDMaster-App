@@ -1,190 +1,279 @@
 # RAIDMaster - Professional RAID Management System
 
-## 📱 Android 13+ Compatible Mobile Application
+![RAIDMaster](https://img.shields.io/badge/RAIDMaster-v1.0.0-224292?style=for-the-badge)
+![Android](https://img.shields.io/badge/Android-13%2B-42928b?style=for-the-badge&logo=android)
+![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript)
 
-RAIDMaster is a professional-grade program management tool designed to streamline the identification, assessment, and management of Risks, Actions, Issues, and Decisions (RAID). This mobile-optimized Progressive Web App (PWA) can be installed on Android 13+ devices.
+## 🚀 Overview
 
-## 🌐 Live Demo
+RAIDMaster is a professional-grade mobile application for managing Risks, Assumptions, Issues, and Dependencies (RAID) in project management. Built with React 18, TypeScript, and Capacitor for native Android deployment.
 
-The application is currently running at: **https://3000-iwykuugl8arl2kh45vu24-6532622b.e2b.dev**
+### 🎯 Key Features
 
-## ✨ Features
-
-### Core RAID Management
-- **Create & Manage RAID Items**: Comprehensive forms for creating Risks, Actions, Issues, and Decisions
-- **Auto-Generated IDs**: Unique identifiers (R-001, A-001, I-001, D-001) auto-increment by type
-- **Priority Assessment**: 5-level priority system (Low to Critical) based on probability × severity
-- **Dashboard View**: Real-time overview of all RAID items with filtering and sorting
-- **Bulk Operations**: Archive or delete multiple items at once
-
-### Assessment Calculator
-- **Probability Scoring**: 1-5 scale (Rare to Almost Certain)
-- **Severity Matrix**: 9 impact categories:
-  - Budget, Schedule, Benefits, Scope
-  - Customer Experience, Systems
-  - Regulatory, Brand, Health & Safety
-- **Automatic Priority Calculation**: RAID Level = Probability × Average Severity
-- **Color-Coded Priorities**:
-  - 🟢 Low (1-4)
-  - 🟡 Medium-Low (5-9)
-  - 🟠 Medium-High (10-14)
-  - 🔴 High (15-20)
-  - 🟣 Critical (21-25)
-
-### Governance Framework
-- **Decision Authority Matrix**: Role-based decision making by priority
-- **Response Timelines**: From immediate (Critical) to 2 weeks (Low)
-- **Escalation Paths**: Clear escalation hierarchy
-- **Communication Requirements**: Stakeholder notification by priority level
-
-### AI-Powered Features
-- **Text Extraction**: Extract RAID items from unstructured text
-- **Duplicate Detection**: Identify similar existing items
-- **Smart Suggestions**: AI-recommended assessments and ownership
-- **Confidence Scoring**: Reliability indicator for AI suggestions
-
-## 📲 Installation Methods
-
-### Method 1: Progressive Web App (Recommended)
-
-1. Open Chrome or Edge browser on your Android device
-2. Navigate to: https://3000-iwykuugl8arl2kh45vu24-6532622b.e2b.dev
-3. Tap the menu (⋮) button
-4. Select "Install RAIDMaster" or "Add to Home Screen"
-5. The app will install and appear as a native app icon
-
-### Method 2: APK Sideloading
-
-1. Build the APK using the build script:
-```bash
-cd /home/user/webapp/raidmaster
-./build-android.sh
-```
-
-2. Transfer the APK to your Android device:
-   - Location: `dist/apk/RAIDMaster.apk`
-   - Use USB, email, or cloud storage
-
-3. Enable installation from unknown sources:
-   - Settings → Security → Unknown Sources (Enable)
-   - Or Settings → Apps → Special Access → Install Unknown Apps
-
-4. Open the APK file on your device and install
-
-## 🛠️ Technical Stack
-
-- **Frontend**: React 18 with TypeScript
-- **Styling**: Tailwind CSS with custom theme
-- **State Management**: Zustand with LocalForage persistence
-- **UI Components**: Custom ShadCN-inspired components
-- **Build Tool**: Vite
-- **Mobile Framework**: Capacitor for Android
-- **PWA**: Service Worker + Web Manifest
+- **Full CRUD Operations**: Create, Read, Update, and Delete RAID items with auto-generated IDs
+- **Assessment Calculator**: 9 impact categories with sophisticated priority calculation
+- **Governance Standards**: Decision authority matrix and escalation paths
+- **Multi-Persona Support**: Tailored views for Project Managers, Workstream Leads, and Executives
+- **Offline-First**: LocalForage persistence for seamless offline usage
+- **Professional Design**: Material Design-inspired UI with custom theme
+- **Responsive Layout**: Optimized for phones and tablets
 
 ## 🎨 Design System
 
-### Color Palette
-- **Primary Blue**: #224292
-- **Background**: #F0F3FA
-- **Accent Teal**: #42928b
-- **Font**: Inter (sans-serif)
+- **Primary Color**: #224292 (Deep Blue)
+- **Background**: #F0F3FA (Light Blue)
+- **Accent**: #42928b (Teal)
+- **Font**: Inter (Google Fonts)
+- **Animations**: Subtle slide-ins and fade effects
+- **Theme**: Light mode optimized
 
-### Responsive Design
-- Mobile-first approach
-- Adaptive layouts for tablets and phones
-- Touch-optimized interactions
-- Offline capability through PWA
+## 📱 Live Demo
 
-## 👥 User Personas
+The development server is currently running at:
+**[https://5173-iwykuugl8arl2kh45vu24-6532622b.e2b.dev](https://5173-iwykuugl8arl2kh45vu24-6532622b.e2b.dev)**
 
-### Program Manager
-- Quick RAID item creation
-- Dashboard overview
-- PDF report generation
+## 🛠️ Technology Stack
 
-### Workstream Lead
-- Team-specific filtering
-- Priority management
-- Clear escalation paths
+- **Frontend**: React 18 + TypeScript
+- **Build Tool**: Vite 5
+- **Styling**: Tailwind CSS + Custom CSS
+- **State Management**: Zustand
+- **Persistence**: LocalForage
+- **Native Wrapper**: Capacitor
+- **Target Platform**: Android 13+ (API Level 33+)
 
-### Executive
-- High-level summaries
-- Critical item focus
-- Governance compliance
-
-## 🔧 Development Setup
+## 📦 Installation & Setup
 
 ### Prerequisites
+
 - Node.js 18+
 - npm or yarn
-- Android SDK (for APK building)
+- Android Studio (for APK building)
+- Java JDK 17+
 
-### Local Development
+### Development Setup
+
+1. Clone the repository:
 ```bash
-# Install dependencies
+git clone https://github.com/k6subramaniam/RAIDMaster-App.git
+cd RAIDMaster-App
+```
+
+2. Install dependencies:
+```bash
 npm install
+```
 
-# Run development server
+3. Run development server:
+```bash
 npm run dev
+```
 
-# Build for production
+4. Open in browser:
+```
+http://localhost:5173
+```
+
+## 📲 Building Android APK
+
+### Automatic Build (via Script)
+
+```bash
+# Make script executable
+chmod +x build-apk.sh
+
+# Run build script
+./build-apk.sh
+```
+
+### Manual Build Steps
+
+1. Build the web application:
+```bash
 npm run build
-
-# Build Android APK
-./build-android.sh
 ```
 
-## 📁 Project Structure
-```
-raidmaster/
-├── src/
-│   ├── components/     # React components
-│   ├── pages/          # Page components
-│   ├── store/          # State management
-│   ├── types/          # TypeScript types
-│   └── lib/            # Utilities
-├── public/
-│   └── manifest.json   # PWA manifest
-├── android/            # Android platform files
-├── dist/              # Build output
-│   └── apk/           # APK files
-└── capacitor.config.ts # Capacitor config
+2. Sync with Capacitor:
+```bash
+npx cap sync android
 ```
 
-## 🔒 Data Storage
+3. Open Android Studio:
+```bash
+npx cap open android
+```
 
-- **Local Storage**: All data stored locally using LocalForage
-- **Offline First**: Full functionality without internet
-- **Data Persistence**: Survives app restarts
-- **Privacy**: No data leaves the device
+4. In Android Studio:
+   - Wait for Gradle sync to complete
+   - Select `Build > Build Bundle(s) / APK(s) > Build APK(s)`
+   - Find APK at: `android/app/build/outputs/apk/debug/app-debug.apk`
 
-## 📈 Governance Standards
+### Command Line Build (Without Android Studio)
 
-| Priority | RAID Level | Decision Authority | Response Time | Escalation |
-|----------|------------|-------------------|---------------|------------|
-| Low | 1-4 | Team Lead | 2 weeks | Workstream Lead |
-| Medium-Low | 5-9 | Workstream Lead | 1 week | Program Manager |
-| Medium-High | 10-14 | Program Manager | 3 days | Program Director |
-| High | 15-20 | Program Director | 24 hours | Executive Committee |
-| Critical | 21-25 | Executive Committee | Immediate | C-Suite |
+```bash
+# Navigate to android directory
+cd android
+
+# Make gradlew executable
+chmod +x ./gradlew
+
+# Build debug APK
+./gradlew assembleDebug
+
+# APK location
+ls app/build/outputs/apk/debug/app-debug.apk
+```
 
 ## 🚀 Deployment
 
-The application is deployed as a PWA and can be:
-- Accessed via web browser
-- Installed as a PWA
-- Distributed as an APK file
+### GitHub Actions (Manual Setup Required)
+
+Create `.github/workflows/build-apk.yml`:
+
+```yaml
+name: Build Android APK
+
+on:
+  push:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    - run: npm ci
+    - run: npm run build
+    - uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+    - uses: android-actions/setup-android@v3
+    - run: |
+        npx cap sync android
+        cd android
+        chmod +x ./gradlew
+        ./gradlew assembleDebug
+    - uses: actions/upload-artifact@v4
+      with:
+        name: raidmaster-debug
+        path: android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+## 📋 RAID Item Structure
+
+Each RAID item includes:
+
+- **ID**: Auto-generated (R-001, A-001, I-001, D-001)
+- **Type**: Risk, Assumption, Issue, Dependency, Action, Decision
+- **Title**: Brief description
+- **Description**: Detailed explanation
+- **Owner**: Responsible person
+- **Status**: Open, In Progress, Closed, On Hold
+- **Priority**: Calculated based on assessment
+- **Assessment**: 
+  - Probability (1-10)
+  - 9 Impact Categories (1-10 each):
+    - Budget Impact
+    - Schedule Impact
+    - Benefits Realization
+    - Scope Impact
+    - Customer Experience
+    - Systems & Technology
+    - Regulatory & Compliance
+    - Brand & Reputation
+    - Health & Safety
+  - RAID Level: Probability × Average Severity
+
+## 🎯 Priority Levels
+
+- **Critical**: RAID Level ≥ 8.0 (Purple)
+- **High**: RAID Level ≥ 6.0 (Red)
+- **Medium-High**: RAID Level ≥ 4.5 (Orange)
+- **Medium-Low**: RAID Level ≥ 3.0 (Yellow)
+- **Low**: RAID Level < 3.0 (Green)
+
+## 🔧 Configuration Files
+
+- `capacitor.config.json`: Capacitor configuration
+- `tailwind.config.js`: Tailwind CSS theme customization
+- `tsconfig.json`: TypeScript configuration
+- `vite.config.ts`: Vite build configuration
+- `ecosystem.config.cjs`: PM2 process management
+
+## 🐛 Troubleshooting
+
+### Build Issues
+
+If you encounter build errors:
+
+1. Clear node_modules and reinstall:
+```bash
+rm -rf node_modules package-lock.json
+npm install
+```
+
+2. Clean Android build:
+```bash
+cd android
+./gradlew clean
+cd ..
+npx cap sync android
+```
+
+3. Update Capacitor:
+```bash
+npm update @capacitor/core @capacitor/android @capacitor/cli
+```
+
+### Development Server
+
+If the dev server doesn't start:
+
+```bash
+# Kill existing processes
+pm2 kill
+
+# Restart with PM2
+pm2 start ecosystem.config.cjs
+```
 
 ## 📝 License
 
-Copyright © 2024 RAIDMaster. All rights reserved.
+This project is proprietary software. All rights reserved.
 
-## 🤝 Support
+## 👥 Contributors
 
-For issues or questions, please refer to the documentation or contact the development team.
+- Lead Developer: [k6subramaniam](https://github.com/k6subramaniam)
+
+## 📞 Support
+
+For issues, questions, or feature requests, please create an issue on [GitHub](https://github.com/k6subramaniam/RAIDMaster-App/issues).
+
+## 🚀 Roadmap
+
+- [ ] AI-powered RAID analysis and recommendations
+- [ ] Team collaboration features
+- [ ] Export to PDF/Excel reports
+- [ ] Dashboard analytics and insights
+- [ ] Integration with project management tools
+- [ ] iOS support via Capacitor
+- [ ] Push notifications for critical items
+- [ ] Dark mode support
+
+## 🎉 Acknowledgments
+
+Built with modern web technologies and best practices for enterprise-grade project management.
 
 ---
 
 **Version**: 1.0.0  
-**Minimum Android Version**: 13 (API Level 33)  
-**Target Android Version**: 14 (API Level 34)
+**Last Updated**: August 2024  
+**Status**: Active Development
