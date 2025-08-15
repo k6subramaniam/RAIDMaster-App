@@ -1,79 +1,96 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence, useAnimation, PanInfo } from 'framer-motion';
-import MobileLayout from './components/mobile/MobileLayout';
-import MobileHeader from './components/mobile/MobileHeader';
-import MobileNavigation from './components/mobile/MobileNavigation';
-import MobileDashboard from './components/mobile/MobileDashboard';
-import MobileRAIDList from './components/mobile/MobileRAIDList';
-import MobileRAIDDetail from './components/mobile/MobileRAIDDetail';
-import MobileCreateRAID from './components/mobile/MobileCreateRAID';
-import MobileAnalytics from './components/mobile/MobileAnalytics';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from 'framer-motion';
+import MobileContainer from './components/mobile/MobileContainer';
+import SlideMenu from './components/mobile/SlideMenu';
+import MobileTabBar from './components/mobile/MobileTabBar';
+import HomePage from './components/pages/HomePage';
+import RAIDListPage from './components/pages/RAIDListPage';
+import CreateRAIDPage from './components/pages/CreateRAIDPage';
+import AnalyticsPage from './components/pages/AnalyticsPage';
+import ProfilePage from './components/pages/ProfilePage';
+import RAIDDetailPage from './components/pages/RAIDDetailPage';
 import { useRAIDStore } from './store/raidStore';
 import type { RAIDItem } from './types';
 import './index.css';
 
-// View types
-type ViewType = 'dashboard' | 'list' | 'analytics' | 'create' | 'profile';
+export type PageType = 'home' | 'list' | 'create' | 'analytics' | 'profile';
 
 function App() {
-  const [currentView, setCurrentView] = useState<ViewType>('dashboard');
+  const [currentPage, setCurrentPage] = useState<PageType>('home');
   const [selectedItem, setSelectedItem] = useState<RAIDItem | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [pullDistance, setPullDistance] = useState(0);
-  const controls = useAnimation();
+  const [pageHistory, setPageHistory] = useState<PageType[]>(['home']);
   const { items } = useRAIDStore();
+  
+  // Swipe to open menu
+  const x = useMotionValue(0);
+  const menuWidth = 280;
+  const menuX = useTransform(x, [0, menuWidth], [0, 1]);
 
-  // Handle view navigation with animations
-  const navigateTo = useCallback((view: ViewType) => {
-    setCurrentView(view);
-    setSelectedItem(null);
+  // Handle page navigation with history
+  const navigateToPage = (page: PageType) => {
+    if (page !== currentPage) {
+      setPageHistory(prev => [...prev, page]);
+      setCurrentPage(page);
+      setSelectedItem(null);
+    }
     setIsMenuOpen(false);
-  }, []);
-
-  // Handle item selection
-  const selectItem = useCallback((item: RAIDItem) => {
-    setSelectedItem(item);
-  }, []);
+  };
 
   // Handle back navigation
-  const handleBack = useCallback(() => {
+  const goBack = () => {
     if (selectedItem) {
       setSelectedItem(null);
-    } else if (currentView !== 'dashboard') {
-      setCurrentView('dashboard');
+    } else if (pageHistory.length > 1) {
+      const newHistory = [...pageHistory];
+      newHistory.pop();
+      const previousPage = newHistory[newHistory.length - 1];
+      setPageHistory(newHistory);
+      setCurrentPage(previousPage);
     }
-  }, [selectedItem, currentView]);
+  };
 
-  // Android back button handling
+  // Handle Android back button
   useEffect(() => {
     const handlePopState = (e: PopStateEvent) => {
       e.preventDefault();
-      handleBack();
+      goBack();
     };
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [handleBack]);
+  }, [selectedItem, pageHistory]);
 
-  // Pull to refresh handling
-  const handleRefresh = useCallback(async () => {
-    await controls.start({
-      rotate: 360,
-      transition: { duration: 1 }
-    });
-    // Simulate refresh - replace with actual data fetching
-    setTimeout(() => {
-      setPullDistance(0);
-      controls.set({ rotate: 0 });
-    }, 1000);
-  }, [controls]);
+  // Handle swipe gestures
+  const handleDragEnd = (event: any, info: PanInfo) => {
+    const shouldOpen = info.offset.x > 100 || (info.offset.x > 0 && info.velocity.x > 500);
+    const shouldClose = info.offset.x < -100 || (info.offset.x < 0 && info.velocity.x < -500);
+    
+    if (shouldOpen && !isMenuOpen) {
+      setIsMenuOpen(true);
+    } else if (shouldClose && isMenuOpen) {
+      setIsMenuOpen(false);
+    }
+  };
 
-  // Main content renderer
-  const renderContent = () => {
-    // Show detail view if item is selected
+  // Get current page title
+  const getPageTitle = () => {
+    if (selectedItem) return selectedItem.title;
+    switch (currentPage) {
+      case 'home': return 'Dashboard';
+      case 'list': return 'RAID Items';
+      case 'create': return 'New Item';
+      case 'analytics': return 'Analytics';
+      case 'profile': return 'Profile';
+      default: return 'RAIDMaster';
+    }
+  };
+
+  // Render current page content
+  const renderPageContent = () => {
     if (selectedItem) {
       return (
-        <MobileRAIDDetail
+        <RAIDDetailPage
           item={selectedItem}
           onBack={() => setSelectedItem(null)}
           onEdit={(item) => console.log('Edit:', item)}
@@ -81,191 +98,162 @@ function App() {
       );
     }
 
-    // Show main views
-    switch (currentView) {
-      case 'dashboard':
-        return <MobileDashboard onSelectItem={selectItem} items={items} />;
+    const pageProps = {
+      items,
+      onSelectItem: setSelectedItem,
+      onNavigate: navigateToPage
+    };
+
+    switch (currentPage) {
+      case 'home':
+        return <HomePage {...pageProps} />;
       case 'list':
-        return <MobileRAIDList items={items} onSelectItem={selectItem} />;
-      case 'analytics':
-        return <MobileAnalytics items={items} />;
+        return <RAIDListPage {...pageProps} />;
       case 'create':
-        return <MobileCreateRAID onClose={() => setCurrentView('dashboard')} />;
+        return <CreateRAIDPage onClose={() => navigateToPage('home')} />;
+      case 'analytics':
+        return <AnalyticsPage items={items} />;
       case 'profile':
-        return (
-          <div className="p-4">
-            <h2 className="text-title mb-4">Profile</h2>
-            <div className="glass p-6">
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl font-bold">
-                  JD
-                </div>
-                <div>
-                  <h3 className="text-heading">John Doe</h3>
-                  <p className="text-caption">Administrator</p>
-                </div>
-              </div>
-              <div className="space-y-4">
-                <button className="btn btn-secondary w-full">Settings</button>
-                <button className="btn btn-ghost w-full">Sign Out</button>
-              </div>
-            </div>
-          </div>
-        );
+        return <ProfilePage />;
       default:
-        return <MobileDashboard onSelectItem={selectItem} items={items} />;
+        return <HomePage {...pageProps} />;
     }
   };
 
   return (
-    <MobileLayout>
-      {/* Header */}
-      <MobileHeader
-        title={selectedItem ? selectedItem.title : currentView.charAt(0).toUpperCase() + currentView.slice(1)}
-        onMenuToggle={() => setIsMenuOpen(!isMenuOpen)}
-        onBack={selectedItem ? handleBack : undefined}
-        showBackButton={!!selectedItem || currentView !== 'dashboard'}
+    <MobileContainer>
+      {/* Slide-out Menu */}
+      <SlideMenu
+        isOpen={isMenuOpen}
+        onClose={() => setIsMenuOpen(false)}
+        currentPage={currentPage}
+        onNavigate={navigateToPage}
       />
-
-      {/* Main Content Area */}
-      <motion.main
-        className="flex-1 scroll-container relative"
-        onTouchStart={(e) => {
-          const touch = e.touches[0];
-          if (window.scrollY === 0) {
-            setPullDistance(0);
-          }
-        }}
-        onTouchMove={(e) => {
-          const touch = e.touches[0];
-          if (window.scrollY === 0 && touch.clientY > 0) {
-            const distance = Math.min(touch.clientY / 3, 100);
-            setPullDistance(distance);
-          }
-        }}
-        onTouchEnd={() => {
-          if (pullDistance > 80) {
-            handleRefresh();
-          } else {
-            setPullDistance(0);
-          }
-        }}
-      >
-        {/* Pull to Refresh Indicator */}
-        <AnimatePresence>
-          {pullDistance > 20 && (
-            <motion.div
-              className="pull-indicator visible"
-              style={{ top: pullDistance - 40 }}
-              animate={controls}
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M21 10C21 10 18.995 7.26822 17.3662 5.63824C15.7373 4.00827 13 2 13 2M21 10V4M21 10H15M3 14C3 14 5.00498 16.7318 6.63384 18.3618C8.26269 19.9917 11 22 11 22M3 14H9M3 14V20"
-                  stroke="white"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Page Content with Transitions */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={selectedItem?.id || currentView}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ 
-              duration: 0.3,
-              ease: [0.4, 0, 0.2, 1]
-            }}
-            style={{ paddingTop: pullDistance / 2 }}
-          >
-            {renderContent()}
-          </motion.div>
-        </AnimatePresence>
-      </motion.main>
-
-      {/* Bottom Navigation */}
-      {!selectedItem && (
-        <MobileNavigation
-          currentView={currentView}
-          onNavigate={navigateTo}
-        />
-      )}
-
-      {/* Floating Action Button */}
-      <AnimatePresence>
-        {currentView !== 'create' && !selectedItem && (
-          <motion.button
-            className="fab"
-            onClick={() => navigateTo('create')}
-            initial={{ scale: 0, rotate: -180 }}
-            animate={{ scale: 1, rotate: 0 }}
-            exit={{ scale: 0, rotate: 180 }}
-            transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            whileTap={{ scale: 0.9 }}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <path d="M12 5V19M5 12H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-          </motion.button>
-        )}
-      </AnimatePresence>
 
       {/* Menu Overlay */}
       <AnimatePresence>
         {isMenuOpen && (
-          <>
-            <motion.div
-              className="fixed inset-0 bg-black/50 z-[1100]"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsMenuOpen(false)}
-            />
-            <motion.div
-              className="fixed left-0 top-0 bottom-0 w-80 bg-[var(--bg-elevated)] z-[1200] safe-top"
-              initial={{ x: -320 }}
-              animate={{ x: 0 }}
-              exit={{ x: -320 }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            >
-              <div className="p-6">
-                <h2 className="text-title mb-6">Menu</h2>
-                <nav className="space-y-2">
-                  {[
-                    { id: 'dashboard', label: 'Dashboard', icon: '🏠' },
-                    { id: 'list', label: 'RAID Items', icon: '📋' },
-                    { id: 'analytics', label: 'Analytics', icon: '📊' },
-                    { id: 'profile', label: 'Profile', icon: '👤' },
-                  ].map(item => (
-                    <button
-                      key={item.id}
-                      onClick={() => {
-                        navigateTo(item.id as ViewType);
-                        setIsMenuOpen(false);
-                      }}
-                      className={`w-full text-left p-4 rounded-xl transition-all ${
-                        currentView === item.id 
-                          ? 'bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] text-white' 
-                          : 'hover:bg-[var(--bg-hover)]'
-                      }`}
-                    >
-                      <span className="mr-3 text-xl">{item.icon}</span>
-                      {item.label}
-                    </button>
-                  ))}
-                </nav>
-              </div>
-            </motion.div>
-          </>
+          <motion.div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsMenuOpen(false)}
+          />
         )}
       </AnimatePresence>
-    </MobileLayout>
+
+      {/* Main Content */}
+      <motion.div
+        className="flex flex-col h-full bg-black relative z-10"
+        drag={isMenuOpen ? false : "x"}
+        dragConstraints={{ left: 0, right: menuWidth }}
+        dragElastic={0.2}
+        onDragEnd={handleDragEnd}
+        animate={{
+          x: isMenuOpen ? menuWidth : 0,
+          scale: isMenuOpen ? 0.95 : 1,
+          borderRadius: isMenuOpen ? 20 : 0
+        }}
+        transition={{
+          type: "spring",
+          stiffness: 300,
+          damping: 30
+        }}
+        style={{
+          boxShadow: isMenuOpen ? '0 0 40px rgba(0,0,0,0.5)' : 'none'
+        }}
+      >
+        {/* Header */}
+        <motion.header
+          className="flex items-center justify-between px-5 py-4 bg-black/50 backdrop-blur-xl border-b border-white/10"
+          initial={{ y: -60 }}
+          animate={{ y: 0 }}
+          transition={{ type: "spring", stiffness: 250, damping: 25 }}
+        >
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => selectedItem ? goBack() : setIsMenuOpen(!isMenuOpen)}
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 active:bg-white/10 transition-colors"
+            >
+              {selectedItem ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M3 12H21M3 6H21M3 18H21" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+                </svg>
+              )}
+            </button>
+            <h1 className="text-lg font-semibold text-white">{getPageTitle()}</h1>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <button className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 active:bg-white/10 transition-colors">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M21 21L16.5 16.5M19 11C19 15.4183 15.4183 19 11 19C6.58172 19 3 15.4183 3 11C3 6.58172 6.58172 3 11 3C15.4183 3 19 6.58172 19 11Z" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+              </svg>
+            </button>
+            <button className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 active:bg-white/10 transition-colors relative">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M18 8C18 6.4087 17.36 4.88258 16.24 3.75736C15.11 2.63214 13.59 2 12 2C10.4087 2 8.88258 2.63214 7.75736 3.75736C6.63214 4.88258 6 6.4087 6 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M13.73 21C13.5542 21.3031 13.3019 21.5547 12.9982 21.7295C12.6946 21.9044 12.3504 21.9965 12 21.9965C11.6496 21.9965 11.3054 21.9044 11.0018 21.7295C10.6982 21.5547 10.4458 21.3031 10.27 21" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              <span className="absolute top-2 right-2 w-2 h-2 bg-orange-500 rounded-full"></span>
+            </button>
+          </div>
+        </motion.header>
+
+        {/* Page Content with Smooth Transitions */}
+        <div className="flex-1 overflow-hidden relative">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedItem?.id || currentPage}
+              className="h-full overflow-y-auto"
+              initial={{ opacity: 0, x: 100 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -100 }}
+              transition={{
+                type: "spring",
+                stiffness: 250,
+                damping: 25
+              }}
+            >
+              {renderPageContent()}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Tab Bar */}
+        {!selectedItem && currentPage !== 'create' && (
+          <MobileTabBar
+            currentPage={currentPage}
+            onNavigate={navigateToPage}
+          />
+        )}
+
+        {/* Floating Action Button */}
+        <AnimatePresence>
+          {!selectedItem && currentPage !== 'create' && (
+            <motion.button
+              className="fixed bottom-20 right-5 w-14 h-14 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center shadow-2xl z-30"
+              onClick={() => navigateToPage('create')}
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              exit={{ scale: 0, rotate: 180 }}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 5V19M5 12H19" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+              </svg>
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </MobileContainer>
   );
 }
 
