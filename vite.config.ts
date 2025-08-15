@@ -16,6 +16,15 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0',
-    port: 5173
+    port: 5173,
+    hmr: {
+      host: 'localhost'
+    },
+    allowedHosts: [
+      'localhost',
+      '127.0.0.1',
+      '.e2b.dev',
+      '5173-iwykuugl8arl2kh45vu24-6532622b.e2b.dev'
+    ]
   }
 })
