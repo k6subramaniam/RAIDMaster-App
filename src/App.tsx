@@ -8,6 +8,10 @@ import AIConfiguration from './components/AIConfiguration';
 import ItemDetail from './components/ItemDetail';
 import AnalyticsDashboard from './components/AnalyticsDashboard';
 import AITriage from './components/AITriage';
+import WorkflowAutomation from './components/WorkflowAutomation';
+import IntegrationHub from './components/IntegrationHub';
+import TeamCollaboration from './components/TeamCollaboration';
+import PermissionManager from './components/PermissionManager';
 import './index.css';
 
 function App() {
@@ -33,6 +37,14 @@ function App() {
         return <AnalyticsDashboard />;
       case 'ai-triage':
         return <AITriage />;
+      case 'workflow':
+        return <WorkflowAutomation />;
+      case 'integrations':
+        return <IntegrationHub />;
+      case 'team':
+        return <TeamCollaboration />;
+      case 'permissions':
+        return <PermissionManager />;
       case 'new-raid':
         return <RAIDForm onClose={() => setCurrentView('dashboard')} />;
       case 'governance':
