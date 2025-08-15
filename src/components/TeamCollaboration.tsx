@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Users, MessageSquare, Activity, Clock, UserPlus, Bell, Video, Share2, Eye, Edit3, CheckCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useRaidStore } from '../store/raidStore';
+import { useRAIDStore } from '../store/raidStore';
 
 interface TeamMember {
   id: string;
@@ -46,7 +46,7 @@ interface Activity {
 }
 
 const TeamCollaboration: React.FC = () => {
-  const { items } = useRaidStore();
+  const { items } = useRAIDStore();
   const [activeTab, setActiveTab] = useState<'team' | 'sessions' | 'activity' | 'comments'>('team');
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([
     {
