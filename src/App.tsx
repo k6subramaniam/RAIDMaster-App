@@ -6,6 +6,8 @@ import GovernanceGuide from './components/GovernanceGuide';
 import Reports from './components/Reports';
 import AIConfiguration from './components/AIConfiguration';
 import ItemDetail from './components/ItemDetail';
+import AnalyticsDashboard from './components/AnalyticsDashboard';
+import AITriage from './components/AITriage';
 import './index.css';
 
 function App() {
@@ -27,6 +29,10 @@ function App() {
     switch (currentView) {
       case 'dashboard':
         return <Dashboard onSelectItem={setSelectedItem} />;
+      case 'analytics':
+        return <AnalyticsDashboard />;
+      case 'ai-triage':
+        return <AITriage />;
       case 'new-raid':
         return <RAIDForm onClose={() => setCurrentView('dashboard')} />;
       case 'governance':
@@ -41,7 +47,7 @@ function App() {
   };
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen bg-background overflow-hidden">
       {/* Sidebar */}
       <Sidebar 
         currentView={currentView} 
@@ -52,8 +58,21 @@ function App() {
 
       {/* Main Content */}
       <div className="flex-1 ml-[280px] overflow-auto">
-        <div className="p-6">
+        <div className="p-6 max-w-[1600px] mx-auto">
           {renderContent()}
+        </div>
+      </div>
+
+      {/* Mobile Overlay for Sidebar */}
+      <div className="lg:hidden fixed inset-0 z-50 hidden" id="mobile-overlay">
+        <div className="absolute inset-0 bg-black bg-opacity-50"></div>
+        <div className="absolute left-0 top-0 h-full w-[280px] bg-background-secondary">
+          <Sidebar 
+            currentView={currentView} 
+            setCurrentView={setCurrentView}
+            onToggleTheme={toggleTheme}
+            isDarkMode={isDarkMode}
+          />
         </div>
       </div>
     </div>
