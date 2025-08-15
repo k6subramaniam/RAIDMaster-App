@@ -3,7 +3,7 @@ import { useRAIDStore } from '../store/raidStore';
 import AssessmentCalculator from './AssessmentCalculator';
 import { calculateAverageSeverity, calculateRAIDLevel, getPriority } from '../lib/utils';
 
-export default function RAIDForm({ onClose, editItem = null }) {
+export default function RAIDForm({ onClose, editItem = null }: any) {
   const addItem = useRAIDStore(state => state.addItem);
   const updateItem = useRAIDStore(state => state.updateItem);
   

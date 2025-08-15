@@ -7,7 +7,7 @@ import { getPriorityColor } from '../lib/utils';
 export default function Dashboard() {
   const { items, deleteItem, archiveItem } = useRAIDStore();
   const [showForm, setShowForm] = useState(false);
-  const [selectedItem, setSelectedItem] = useState(null);
+  const [selectedItem, setSelectedItem] = useState<any>(null);
   const [filter, setFilter] = useState({ type: '', priority: '', status: '' });
 
   const filteredItems = items.filter(item => {
