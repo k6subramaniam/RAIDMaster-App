@@ -1,0 +1,23 @@
+RAIDMaster APK Installation Guide
+==================================
+
+To install the APK on your Android device:
+
+1. Enable Installation from Unknown Sources:
+   • Go to Settings → Security
+   • Enable "Unknown sources" or "Install unknown apps"
+   • Allow Chrome or your file manager to install apps
+
+2. Transfer the APK to your device:
+   • Via USB cable
+   • Via email
+   • Via cloud storage (Google Drive, Dropbox, etc.)
+   • Via direct download
+
+3. Install the APK:
+   • Open the APK file on your device
+   • Tap "Install"
+   • Once installed, tap "Open" to launch
+
+Note: The debug APK is not signed for Play Store distribution.
+For production release, generate a signed APK using Android Studio.
